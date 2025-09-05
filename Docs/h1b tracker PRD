@@ -1,0 +1,274 @@
+Product Requirements Document (PRD)  VisaTracker
+
+Version: 1.2
+Last Updated: [Insert Date]
+Owner: [Founder/PM Name]
+
+1. Product Overview
+
+VisaTracker is a web application that helps international students and tech workers in the U.S. track the progress of their H1B renewals (I-129), L1A renewals (I-129), and Green Card applications (I-485).
+
+The platform provides:
+
+Personalized estimates of visa processing timelines.
+
+Position tracking within USCIS queues.
+
+Neighbor case comparisons to understand trends.
+
+Live updates & notifications for status changes.
+
+Unlike existing tools (e.g., Trackitt), VisaTracker uses AI/ML-driven predictions, a modern UI, and real-time USCIS data pipelines to deliver a clean, accurate, and professional experience.
+
+2. Goals & Objectives
+
+Build an MVP web app that solves the uncertainty around visa processing timelines.
+
+Provide a freemium + pro subscription model (Stripe).
+
+Ensure scalability for future AI/ML features.
+
+Maintain legal safety by only using publicly available USCIS data.
+
+3. Target Users
+
+International Students (F1/OPT/STEM OPT � H1B/Green Card)
+
+Concerned about case timelines & status changes.
+
+Tech Workers on H1B or L1A
+
+Need renewal timelines, trend comparisons, alerts.
+
+Early-stage Green Card Applicants (I-485)
+
+Want insights into processing stages and approval odds.
+
+4. Receipt Number Validation
+
+VisaTracker will support the following USCIS receipt number formats:
+
+**Supported Prefixes:**
+- MSC (Missouri Service Center) - Most H1B, L1, I-485
+- EAC (Eastern Adjudication Center) - Premium processing, some H1B
+- NBC (National Benefits Center) - Family-based I-485, some employment cases
+- WAC (Western Adjudication Center) - Some H1B, L1 cases
+- LIN (Lincoln Service Center) - Historical cases, some current processing
+- SRC (Southern Regional Center) - Some employment-based cases
+
+**Format Validation:**
+- 13-character format: [PREFIX][YEAR][DAY][SEQUENCE]
+- Example: MSC2390012345, EAC2491234567
+- Real-time validation on receipt number entry
+- Error messages for invalid formats or unsupported service centers
+
+5. Service Center Coverage
+
+**Phase 1 (MVP):**
+- Missouri Service Center (MSC) - Primary focus (60% of H1B/I-485 cases)
+- Eastern Adjudication Center (EAC) - Premium processing cases
+
+**Phase 2 (Post-MVP):**
+- National Benefits Center (NBC)
+- Western Adjudication Center (WAC)
+- Historical data from Lincoln (LIN) and Southern (SRC) centers
+
+**Service Center Capabilities:**
+- Real-time processing time data
+- Historical approval/denial rates
+- Queue position estimates
+- Workload and staffing insights
+
+6. Data Sources & Collection Strategy
+
+**Primary Data Sources:**
+- USCIS Case Status Online (public API scraping with rate limiting)
+- USCIS Processing Times webpage (automated scraping)
+- Immigration forums data aggregation (Reddit, Trackitt, Immihelp)
+- User-contributed status updates (crowdsourced verification)
+
+**Data Collection Methods:**
+- Scheduled batch jobs (daily USCIS processing times updates)
+- Real-time case status polling (respecting USCIS rate limits)
+- User notification webhooks for status changes
+- Historical data backfill from public immigration forums
+
+**Data Validation:**
+- Cross-reference multiple sources for accuracy
+- Anomaly detection for unusual processing patterns
+- User verification system for crowdsourced data
+
+7. Competitive Analysis
+
+**Direct Competitors:**
+
+**Trackitt:**
+- Pros: Large user base, historical data
+- Cons: Outdated UI, unreliable predictions, manual data entry
+- Our advantage: AI-driven predictions, modern UX, automated updates
+
+**USCIS Case Status:**
+- Pros: Official source, always accurate
+- Cons: No predictions, no historical trends, basic status only
+- Our advantage: Predictive analytics, neighbor comparisons, timeline estimates
+
+**Immihelp Tracker:**
+- Pros: Some timeline estimates
+- Cons: Limited case types, no mobile experience
+- Our advantage: Comprehensive form coverage, mobile-first design
+
+**Lawfully/SimpleCitizen:**
+- Pros: Professional legal backing
+- Cons: Expensive, attorney-focused, limited self-service features
+- Our advantage: Affordable pricing, user-centric design, freemium model
+
+**Our Competitive Advantages:**
+- AI/ML-powered predictions (vs manual estimates)
+- Real-time notifications (vs periodic manual checks)
+- Modern, mobile-responsive design
+- Freemium pricing model
+- Focus on transparency and accuracy
+
+8. Core MVP Features
+
+ 1. Personal Estimates
+
+Predict expected response date for I-129/I-485 based on USCIS case trends.
+
+Basic linear/statistical model (v1).
+
+ 2. Position Tracking
+
+Show user's approximate place in the processing line.
+
+Compare against recent neighboring cases filed at the same center.
+
+ 3. Odds of Next Status
+
+Simple probability estimate of moving from current status � next stage.
+
+Based on historical approval/denial rates.
+
+ 4. Neighboring Cases
+
+Display anonymized cases with similar timelines (e.g., same form type, same service center).
+
+ 5. Status History & Timeline
+
+Track every status update for the user's case.
+
+Show visual timeline of changes.
+
+ 6. Email Notifications
+
+Automated email alerts when case status changes.
+
+Sent via Supabase + SendGrid (or similar).
+
+ 7. Freemium + Pro Plans
+
+Free (Basic): Manual tracking + limited estimates.
+
+Pro (Paid): Full predictions, neighbor case insights, unlimited notifications.
+
+Payments handled by Stripe.
+
+5. Nice-to-Have Features (Roadmap  V2+)
+
+Mobile app (iOS/Android) after validating demand.
+
+AI/ML Hybrid Prediction Engine (combining historical data, real-time USCIS processing trends, and case similarity modeling).
+
+Case Similarity Search: "Find cases like mine" feature.
+
+Attorney Marketplace/Referrals (long-term monetization).
+
+Slack/Discord notifications for power users.
+
+Data export API for advanced users.
+
+6. Database Schema (Supabase + Stripe)
+Core Tables
+
+Users (auth handled by Supabase)
+
+Cases (receipt number, form type, service center, status, linked to user)
+
+CaseHistory (timestamped status updates)
+
+Predictions (timeline estimates, odds, confidence scores)
+
+Subscriptions (Stripe customer + plan)
+
+Payments (transaction logs)
+
+NeighborCases (cached anonymized nearby cases for comparison)
+
+V2 Extensions
+
+PredictionModels (store ML outputs, weights, performance metrics)
+
+CaseClusters (group similar cases for faster prediction & insights)
+
+7. User Flows
+Onboarding
+
+Landing Page � Get Started CTA
+
+Form Type Selection (I-129, I-485)
+
+Receipt Number Entry
+
+Pricing Plan Screen (Free vs Pro)
+
+If Pro � redirect to Sign Up/Login + Stripe Checkout
+
+If Free � redirect to Sign Up/Login
+
+Dashboard with insights
+
+Login/Signup Flow
+
+Login Page � Email + Password (Supabase Auth)
+
+Sign Up Page � Email + Password � Follow onboarding flow (form selection � receipt number).
+
+8. Monetization Strategy
+
+Free Tier (Basic): Limited predictions + 1 tracked case.
+
+Pro Tier ($9.99/mo): Unlimited cases, advanced predictions, neighbor case insights, priority updates.
+
+Future: Enterprise API access for law firms.
+
+9. Legal & Compliance
+
+VisaTracker is not affiliated with USCIS or the U.S. Government.
+
+Predictions are informational only, not legal advice.
+
+All data comes from publicly available sources.
+
+Privacy & Terms already drafted with disclaimers.
+
+10. Tech Stack
+
+Frontend: Next.js (React) + Tailwind CSS
+
+Backend: Supabase (Postgres, Auth, API)
+
+Payments: Stripe
+
+Notifications: SendGrid (email), future push notifications
+
+AI/ML (V2): Python (FastAPI/Flask), deployed as microservice
+
+11. Success Metrics
+
+<� MVP Launch Goal: 500 active users within 3 months.
+
+=� Conversion Goal: 1015% upgrade to Pro plan.
+
+=� Engagement Goal: Avg. 3 logins/user/month.
+
+= Churn Rate: <5% monthly churn for Pro users.
